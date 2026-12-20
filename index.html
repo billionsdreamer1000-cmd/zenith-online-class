@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zenith Academy - Online Classes</title>
+  <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+  <style>
+    :root { --gold: #d4af37; --bg: #0a0a0a; --card: #161616; --text: #f5f5f5; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 75px; user-select: none; -webkit-user-select: none; }
+
+    /* Header */
+    header {
+      background: #111; border-bottom: 2px solid var(--gold);
+      padding: 12px 15px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--gold); font-weight: bold; font-size: 18px; letter-spacing: 1px; }
+    .brand img { height: 36px; width: 36px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--gold); }
+    .login-btn { background: var(--gold); color: #000; border: none; padding: 6px 12px; border-radius: 5px; font-weight: bold; font-size: 13px; cursor: pointer; }
+
+    /* Sections */
+    .section { display: none; padding: 15px; max-width: 800px; margin: auto; }
+    .section.active { display: block; }
+
+    /* Top Photo Slider */
+    .slider-wrap { position: relative; overflow: hidden; border-radius: 10px; border: 1.5px solid var(--gold); margin-bottom: 18px; height: 180px; background: #1a1a1a; }
+    .slides { display: flex; transition: transform 0.5s ease; height: 100%; }
+    .slide { min-width: 100%; height: 100%; position: relative; cursor: pointer; }
+    .slide img { width: 100%; height: 100%; object-fit: cover; }
+    .slide-caption { position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.75); padding: 8px 12px; color: var(--gold); font-weight: bold; font-size: 14px; }
+
+    /* Batch Cards */
+    .sec-title { color: var(--gold); font-size: 17px; margin: 12px 0; border-left: 4px solid var(--gold); padding-left: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 15px; }
+    .card { background: var(--card); border: 1px solid #333; border-radius: 10px; overflow: hidden; }
+    .card img { width: 100%; height: 140px; object-fit: cover; background: #222; }
+    .card-body { padding: 12px; }
+    .card-title { font-size: 16px; font-weight: bold; color: #fff; margin-bottom: 5px; }
+    .price { color: var(--gold); font-size: 18px; font-weight: bold; margin-bottom: 10px; }
+    .btn { width: 100%; padding: 10px; border: none; border-radius: 6px; background: var(--gold); color: #000; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .btn-dark { background: #262626; color: #fff; border: 1px solid #444; margin-top: 8px; }
+
+    /* Live Banner */
+    .live-banner {
+      background: linear-gradient(90deg, #b30000, #ff1a1a); color: #fff;
+      padding: 12px; border-radius: 8px; display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 15px; cursor: pointer; font-weight: bold;
+    }
+
+    /* Secure Video Player & Watermark */
+    .video-box { position: relative; border: 2px solid var(--gold); border-radius: 8px; overflow: hidden; background: #000; }
+    .top-shield { position: absolute; top: 0; left: 0; width: 100%; height: 65px; z-index: 15; background: transparent; }
+    .watermark {
+      position: absolute; z-index: 16; color: rgba(255,255,255,0.28); font-size: 13px; font-weight: bold;
+      pointer-events: none; animation: moveWM 14s linear infinite;
+    }
+    @keyframes moveWM {
+      0% { top: 15%; left: 10%; } 25% { top: 70%; left: 60%; }
+      50% { top: 30%; left: 70%; } 75% { top: 75%; left: 15%; } 100% { top: 15%; left: 10%; }
+    }
+
+    /* Folders & Files */
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin: 15px 0 10px; padding-bottom: 5px; }
+    .tab { background: #1e1e1e; color: #ccc; border: 1px solid #444; padding: 7px 14px; border-radius: 20px; white-space: nowrap; cursor: pointer; font-size: 13px; }
+    .tab.active { background: var(--gold); color: #000; border-color: var(--gold); font-weight: bold; }
+    .file-item { background: var(--card); border: 1px solid #333; padding: 12px; border-radius: 8px; margin-bottom: 8px; cursor: pointer; display: flex; justify-content: space-between; }
+    .file-item:hover { border-color: var(--gold); }
+
+    /* Comments */
+    .comment-box { background: var(--card); border: 1px solid #333; border-radius: 8px; padding: 12px; margin-top: 15px; }
+    .comment-list { max-height: 180px; overflow-y: auto; margin-bottom: 10px; font-size: 14px; }
+    .comment-item { padding: 6px 0; border-bottom: 1px solid #2a2a2a; }
+    .comment-input { display: flex; gap: 8px; }
+    input, select { width: 100%; padding: 10px; margin: 6px 0; border-radius: 6px; border: 1px solid #444; background: #222; color: #fff; font-size: 14px; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; width: 100%; background: #111;
+      border-top: 1px solid #333; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100;
+    }
+    .nav-item { color: #888; font-size: 12px; text-align: center; cursor: pointer; }
+    .nav-item.active { color: var(--gold); font-weight: bold; }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+
+  <!-- Header with Logo -->
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+      <span>ZENITH ACADEMY</span>
+    </div>
+    <button class="login-btn" id="authBtn" onclick="openSection('login')">Login</button>
+  </header>
+
+  <!-- 1. HOME SECTION (Slider + Batches) -->
+  <div id="home" class="section active">
+    <div class="slider-wrap">
+      <div class="slides" id="sliderTrack"></div>
+    </div>
+    <div class="sec-title">Hamare Batches & Courses</div>
+    <div class="grid" id="batchGrid"></div>
+  </div>
+
+  <!-- 2. MY CLASSES SECTION (Folders + Video Player + Comments) -->
+  <div id="classes" class="section">
+    <div id="lockedMsg" style="text-align:center; padding:40px 15px;">
+      <h3 style="color:var(--gold); margin-bottom:10px;">Private Class Area</h3>
+      <p style="color:#aaa; margin-bottom:15px;">Videos aur Live Class dekhne ke liye apni Student ID se login karein.</p>
+      <button class="btn" style="max-width:200px;" onclick="openSection('login')">Student Login</button>
+    </div>
+
+    <div id="playerArea" style="display:none;">
+      <div id="liveBanner" class="live-banner" onclick="playLive()">
+        <span>🔴 LIVE CLASS CHAL RAHI HAI</span>
+        <span style="background:#fff; color:#b30000; padding:3px 8px; border-radius:4px; font-size:12px;">JOIN</span>
+      </div>
+
+      <div class="video-box">
+        <div class="top-shield"></div>
+        <div class="watermark" id="wmText">ZENITH</div>
+        <div class="plyr__video-embed" id="player">
+          <iframe src="" allowfullscreen allowtransparency allow="autoplay"></iframe>
+        </div>
+      </div>
+      <div id="nowPlaying" style="color:var(--gold); font-weight:bold; margin:10px 0;">Class select karein...</div>
+
+      <div class="tabs" id="folderTabs"></div>
+      <div id="videoList"></div>
+
+      <div class="comment-box">
+        <div style="color:var(--gold); font-weight:bold; margin-bottom:8px;">💬 Live Comments / Doubts</div>
+        <div class="comment-list" id="commentList"></div>
+        <div class="comment-input">
+          <input type="text" id="commentText" placeholder="Apna doubt ya comment likhein..." style="margin:0;">
+          <button class="btn" style="width:auto; padding:0 15px;" onclick="addComment()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. LOGIN SECTION -->
+  <div id="login" class="section">
+    <div class="card" style="max-width:380px; margin:30px auto; padding:20px;">
+      <h3 style="color:var(--gold); text-align:center; margin-bottom:15px;">Student Login</h3>
+      <input type="text" id="stuId" placeholder="Student ID (Demo: ZA01 ya amit)">
+      <input type="password" id="stuPass" placeholder="Password (Demo: 1234 ya zenith123)">
+      <button class="btn" style="margin-top:10px;" onclick="doLogin()">Login Karein</button>
+      <p id="loginErr" style="color:#ff4d4d; font-size:13px; margin-top:10px; text-align:center;"></p>
+    </div>
+  </div>
+
+  <!-- 4. ADMIN PANEL SECTION (PIN: 1234) -->
+  <div id="admin" class="section">
+    <div id="adminLock" class="card" style="max-width:380px; margin:30px auto; padding:20px; text-align:center;">
+      <h3 style="color:var(--gold); margin-bottom:10px;">Teacher Admin Panel</h3>
+      <input type="password" id="adminPin" placeholder="Admin PIN dalein (Default: 1234)">
+      <button class="btn" style="margin-top:10px;" onclick="unlockAdmin()">Unlock</button>
+    </div>
+
+    <div id="adminTools" style="display:none;">
+      <div class="sec-title">Naya Batch Add Karein</div>
+      <div class="card" style="padding:15px; margin-bottom:15px;">
+        <input type="text" id="newBatchName" placeholder="Batch ka naam (jaise: Class 12th Arts)">
+        <input type="text" id="newBatchPrice" placeholder="Price (jaise: ₹499/month)">
+        <input type="text" id="newBatchImg" placeholder="Poster Image URL (ya khali chhod dein)">
+        <button class="btn" onclick="addBatch()">Batch Save Karein</button>
+      </div>
+
+      <div class="sec-title">Live Class Update Karein</div>
+      <div class="card" style="padding:15px;">
+        <input type="text" id="liveVidInput" placeholder="YouTube Unlisted Live Video ID">
+        <button class="btn" onclick="updateLive()">Live ID Save Karein</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="openSection('home', this)">🏠 Home</div>
+    <div class="nav-item" onclick="openSection('classes', this)">🎥 My Classes</div>
+    <div class="nav-item" onclick="openSection('admin', this)">⚙️ Admin</div>
+  </div>
+
+  <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
+  <script>
+    // Default Data
+    const students = { "ZA01": "1234", "ZA02": "5678", "amit": "zenith123" };
+    let liveVideoId = "dQw4w9WgXcQ";
+    let currentUser = null;
+    let player = null;
+
+    let batches = JSON.parse(localStorage.getItem('za_batches')) || [
+      { name: "Class 10th Board Special", price: "₹499 / Month", img: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600" },
+      { name: "Class 12th Arts Foundation", price: "₹599 / Month", img: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=600" },
+      { name: "SSC / Railway Competitive", price: "₹699 / Month", img: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=600" }
+    ];
+
+    const folders = {
+      "Maths": [
+        { title: "Chapter 1: Number System", id: "dQw4w9WgXcQ" },
+        { title: "Chapter 2: Polynomials", id: "M7lc1UVf-VE" }
+      ],
+      "Science": [
+        { title: "Chapter 1: Light & Reflection", id: "dQw4w9WgXcQ" }
+      ],
+      "Social Studies": [
+        { title: "History: Chapter 1", id: "M7lc1UVf-VE" }
+      ]
+    };
+
+    let comments = JSON.parse(localStorage.getItem('za_comments')) || [
+      { user: "Amit Sir", text: "Welcome to Zenith Academy! Koi bhi doubt ho to yahan likhein." }
+    ];
+
+    // Render Home (Slider + Batches)
+    function renderHome() {
+      const slider = document.getElementById('sliderTrack');
+      const grid = document.getElementById('batchGrid');
+      slider.innerHTML = ""; grid.innerHTML = "";
+
+      batches.forEach((b, i) => {
+        slider.innerHTML += `<div class="slide" onclick="openSection('classes')"><img src="${b.img}"><div class="slide-caption">${b.name} — ${b.price}</div></div>`;
+        grid.innerHTML += `
+          <div class="card">
+            <img src="${b.img}">
+            <div class="card-body">
+              <div class="card-title">${b.name}</div>
+              <div class="price">${b.price}</div>
+              <button class="btn" onclick="openSection('classes')">Join / View Class</button>
+            </div>
+          </div>`;
+      });
+    }
+
+    // Auto Slide
+    let slideIdx = 0;
+    setInterval(() => {
+      if (batches.length > 1) {
+        slideIdx = (slideIdx + 1) % batches.length;
+        document.getElementById('sliderTrack').style.transform = `translateX(-${slideIdx * 100}%)`;
+      }
+    }, 3500);
+
+    // Navigation
+    function openSection(id, navEl) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (navEl) {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        navEl.classList.add('active');
+      }
+    }
+
+    // Login
+    function doLogin() {
+      const id = document.getElementById('stuId').value.trim();
+      const pass = document.getElementById('stuPass').value.trim();
+      if (students[id] && students[id] === pass) {
+        currentUser = id;
+        document.getElementById('authBtn').innerText = id;
+        document.getElementById('lockedMsg').style.display = 'none';
+        document.getElementById('playerArea').style.display = 'block';
+        document.getElementById('wmText').innerText = "ZENITH - " + id;
+        openSection('classes');
+        initPlayer();
+      } else {
+        document.getElementById('loginErr').innerText = "Galat ID ya Password!";
+      }
+    }
+
+    // Player & Folders
+    function initPlayer() {
+      if (!player) {
+        player = new Plyr('#player', {
+          controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'settings', 'fullscreen'],
+          youtube: { noCookie: true, rel: 0, showinfo: 0, iv_load_policy: 3, modestbranding: 1 }
+        });
+      }
+      const tabs = document.getElementById('folderTabs');
+      tabs.innerHTML = "";
+      Object.keys(folders).forEach((f, idx) => {
+        const t = document.createElement('div');
+        t.className = 'tab' + (idx === 0 ? ' active' : '');
+        t.innerText = "📁 " + f;
+        t.onclick = () => {
+          document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+          t.classList.add('active');
+          loadVideos(f);
+        };
+        tabs.appendChild(t);
+      });
+      loadVideos(Object.keys(folders)[0]);
+      renderComments();
+    }
+
+    function loadVideos(folderName) {
+      const list = document.getElementById('videoList');
+      list.innerHTML = "";
+      folders[folderName].forEach(v => {
+        list.innerHTML += `<div class="file-item" onclick="playVid('${v.id}', '${v.title}')"><span>▶ ${v.title}</span><span style="color:var(--gold)">Play</span></div>`;
+      });
+    }
+
+    function playVid(id, title) {
+      document.getElementById('nowPlaying').innerText = title;
+      player.source = { type: 'video', sources: [{ src: id, provider: 'youtube' }] };
+    }
+
+    function playLive() {
+      playVid(liveVideoId, "🔴 LIVE CLASS (Zenith Academy)");
+    }
+
+    // Comments
+    function renderComments() {
+      const list = document.getElementById('commentList');
+      list.innerHTML = comments.map(c => `<div class="comment-item"><b style="color:var(--gold)">${c.user}:</b> ${c.text}</div>`).join('');
+    }
+    function addComment() {
+      const txt = document.getElementById('commentText').value.trim();
+      if (!txt) return;
+      comments.push({ user: currentUser || "Student", text: txt });
+      localStorage.setItem('za_comments', JSON.stringify(comments));
+      document.getElementById('commentText').value = "";
+      renderComments();
+    }
+
+    // Admin
+    function unlockAdmin() {
+      if (document.getElementById('adminPin').value === "1234") {
+        document.getElementById('adminLock').style.display = 'none';
+        document.getElementById('adminTools').style.display = 'block';
+      } else { alert("Galat PIN!"); }
+    }
+    function addBatch() {
+      const name = document.getElementById('newBatchName').value.trim();
+      const price = document.getElementById('newBatchPrice').value.trim();
+      const img = document.getElementById('newBatchImg').value.trim() || "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600";
+      if (!name || !price) return alert("Naam aur Price dono dalein!");
+      batches.push({ name, price, img });
+      localStorage.setItem('za_batches', JSON.stringify(batches));
+      renderHome();
+      alert("Naya Batch Add ho gaya!");
+    }
+    function updateLive() {
+      const id = document.getElementById('liveVidInput').value.trim();
+      if (id) { liveVideoId = id; alert("Live Video ID Update ho gayi!"); }
+    }
+
+    renderHome();
+  </script>
+</body>
+</html>
